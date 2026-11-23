@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kedarkantha Trek | Trip Plan</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=Fraunces:opsz,wght@9..144,500;9..144,700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --c1:#ff5e3a;--c2:#ff9500;--c3:#ffcc00;--c4:#34c759;--c5:#5ac8fa;--c6:#af52de;
+  --bg:#fff;--bg2:#f5f0eb;--bg3:#faf7f4;--card:#fff;--text:#1c1c1e;--text2:#636366;--text3:#aeaeb2;
+  --sh:0 2px 16px rgba(0,0,0,.06);--sh2:0 8px 32px rgba(0,0,0,.1);
+  --r:20px;--r2:14px;
+}
+.dark{--bg:#1c1c1e;--bg2:#2c2c2e;--bg3:#242426;--card:#2c2c2e;--text:#f5f5f7;--text2:#a1a1a6;--text3:#636366;--sh:0 2px 16px rgba(0,0,0,.3);--sh2:0 8px 32px rgba(0,0,0,.4)}
+html{scroll-behavior:smooth}
+body{font-family:'Outfit',sans-serif;background:var(--bg);color:var(--text);overflow-x:hidden}
+
+/* HERO */
+.hero{min-height:100vh;display:grid;grid-template-columns:1fr 1fr;position:relative;overflow:hidden}
+.hero-left{display:flex;flex-direction:column;justify-content:center;padding:80px 60px 60px;background:var(--bg)}
+.hero-right{position:relative;overflow:hidden}
+.hero-right img,.hero-right .hero-fb{width:100%;height:100%;object-fit:cover;display:block}
+.hero-fb{background:linear-gradient(135deg,#ff5e3a,#ff9500,#ffcc00,#34c759,#5ac8fa,#af52de);background-size:300% 300%;animation:gs 8s ease infinite}
+@keyframes gs{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+.hero-right::after{content:'';position:absolute;inset:0;background:linear-gradient(to right,var(--bg) 0%,transparent 30%)}
+.hero-ey{display:inline-flex;align-items:center;gap:8px;background:linear-gradient(135deg,rgba(255,94,58,.12),rgba(255,149,0,.08));padding:8px 18px;border-radius:100px;font-size:.78rem;font-weight:600;color:var(--c1);margin-bottom:24px;width:fit-content}
+.hero-ey .dot{width:8px;height:8px;border-radius:50%;background:var(--c4);animation:bl 2s ease infinite}
+@keyframes bl{0%,100%{opacity:1}50%{opacity:.3}}
+.hero h1{font-size:clamp(2.4rem,5vw,4.2rem);font-weight:900;line-height:1.08;margin-bottom:16px;letter-spacing:-.02em}
+.hero h1 span{background:linear-gradient(135deg,var(--c1),var(--c2),var(--c3));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.hero-desc{font-size:1.1rem;color:var(--text2);line-height:1.7;margin-bottom:32px;max-width:440px}
+.hero-desc b{color:var(--text);font-weight:700}
+.cd-row{display:flex;gap:10px;margin-bottom:36px}
+.cd-item{background:var(--bg2);border-radius:14px;padding:14px 18px;text-align:center;min-width:72px}
+.cd-item .n{font-size:1.8rem;font-weight:800;color:var(--c1);font-variant-numeric:tabular-nums}
+.cd-item .l{font-size:.6rem;color:var(--text3);text-transform:uppercase;letter-spacing:2px;margin-top:2px}
+.hero-pills{display:flex;gap:10px;flex-wrap:wrap}
+.pill{display:flex;align-items:center;gap:8px;padding:10px 18px;border-radius:100px;font-size:.82rem;font-weight:600;border:1.5px solid transparent}
+.pill.orange{background:rgba(255,94,58,.08);border-color:rgba(255,94,58,.2);color:var(--c1)}
+.pill.green{background:rgba(52,199,89,.08);border-color:rgba(52,199,89,.2);color:var(--c4)}
+.pill.blue{background:rgba(90,200,250,.08);border-color:rgba(90,200,250,.2);color:var(--c5)}
+.pill.purple{background:rgba(175,82,222,.08);border-color:rgba(175,82,222,.2);color:var(--c6)}
+
+/* NAV */
+.nav{position:fixed;top:0;left:0;right:0;z-index:999;padding:12px 24px;display:flex;align-items:center;justify-content:space-between;background:rgba(255,255,255,.75);backdrop-filter:blur(20px);border-bottom:1px solid rgba(0,0,0,.06);transition:all .3s}
+.dark .nav{background:rgba(28,28,30,.8);border-color:rgba(255,255,255,.06)}
+.nav .logo{font-weight:900;font-size:1.1rem;color:var(--c1)}
+.nav .btns{display:flex;gap:6px}
+.nav .nb{width:38px;height:38px;border-radius:12px;border:1.5px solid rgba(0,0,0,.08);background:var(--card);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:.95rem;transition:all .2s;color:var(--text);text-decoration:none}
+.dark .nav .nb{border-color:rgba(255,255,255,.1)}
+.nav .nb:hover{transform:scale(1.06);box-shadow:var(--sh)}
+
+/* SECTIONS */
+.sec{padding:80px 24px;max-width:1200px;margin:0 auto}
+.sec-alt{background:var(--bg2)}
+.sec-title{display:flex;align-items:center;gap:16px;margin-bottom:40px}
+.sec-title .icon{width:52px;height:52px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:1.5rem;color:#fff;flex-shrink:0}
+.sec-title h2{font-size:1.6rem;font-weight:800}
+.sec-title small{display:block;font-size:.82rem;color:var(--text2);font-weight:400;margin-top:2px}
+
+/* ===== SNOWFALL ===== */
+.snowfall{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:9998;overflow:hidden}
+.snowflake{position:absolute;top:-20px;color:var(--c5);font-size:1rem;opacity:.6;animation:fall linear infinite;text-shadow:0 0 6px rgba(90,200,250,.4)}
+.dark .snowflake{color:#fff;text-shadow:0 0 6px rgba(255,255,255,.3)}
+@keyframes fall{
+  0%{transform:translateX(0) rotate(0deg);opacity:.7}
+  25%{transform:translateX(15px) rotate(90deg)}
+  50%{transform:translateX(-10px) rotate(180deg);opacity:.5}
+  75%{transform:translateX(20px) rotate(270deg)}
+  100%{transform:translateX(-5px) rotate(360deg);opacity:0;top:100vh}
+}
+
+/* ===== ANIMATED PAGE BACKGROUND ===== */
+body::before{
+  content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:
+    radial-gradient(ellipse at 20% 20%, rgba(255,94,58,.06) 0%, transparent 50%),
+    radial-gradient(ellipse at 80% 30%, rgba(90,200,250,.06) 0%, transparent 50%),
+    radial-gradient(ellipse at 50% 80%, rgba(52,199,89,.05) 0%, transparent 50%),
+    radial-gradient(ellipse at 10% 90%, rgba(175,82,222,.04) 0%, transparent 40%);
+  animation:bgShift 15s ease-in-out infinite alternate;
+}
+.dark body::before{
+  background:
+    radial-gradient(ellipse at 20% 20%, rgba(255,94,58,.08) 0%, transparent 50%),
+    radial-gradient(ellipse at 80% 30%, rgba(90,200,250,.06) 0%, transparent 50%),
+    radial-gradient(ellipse at 50% 80%, rgba(52,199,89,.06) 0%, transparent 50%),
+    radial-gradient(ellipse at 10% 90%, rgba(175,82,222,.06) 0%, transparent 40%);
+}
+@keyframes bgShift{
+  0%{opacity:.6;transform:scale(1)}
+  50%{opacity:1;transform:scale(1.05)}
+  100%{opacity:.7;transform:scale(1.02)}
+}
+
+/* ===== ANIMATED GRADIENT BORDER ON SEC-ALT ===== */
+.sec-alt{background:var(--bg2);position:relative}
+.sec-alt::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:3px;
+  background:linear-gradient(90deg,var(--c1),var(--c2),var(--c3),var(--c4),var(--c5),var(--c6));
+  background-size:300% 100%;animation:gradLine 6s linear infinite;
+}
+@keyframes gradLine{0%{background-position:0% 0}100%{background-position:300% 0}}
+
+/* ===== FLOATING CLOUDS IN HERO ===== */
+.hero-clouds{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:1}
+.cloud{position:absolute;font-size:3rem;opacity:.15;animation:cloudDrift linear infinite}
+.cloud:nth-child(1){top:15%;left:-10%;animation-duration:25s;font-size:4rem}
+.cloud:nth-child(2){top:35%;left:-15%;animation-duration:35s;animation-delay:-10s;font-size:3.5rem;opacity:.1}
+.cloud:nth-child(3){top:60%;left:-8%;animation-duration:30s;animation-delay:-20s;font-size:2.5rem;opacity:.12}
+.cloud:nth-child(4){top:80%;left:-12%;animation-duration:40s;animation-delay:-5s;font-size:3rem;opacity:.08}
+@keyframes cloudDrift{0%{transform:translateX(0)}100%{transform:translateX(calc(100vw + 200px))}}
+
+/* ===== SCROLL REVEAL ===== */
+.sec{opacity:0;transform:translateY(40px);transition:opacity .8s ease,transform .8s ease}
+.sec.visible{opacity:1;transform:translateY(0)}
+
+/* ===== HERO ENTRANCE ANIMATIONS ===== */
+.hero-left>*{opacity:0;transform:translateY(30px);animation:heroIn .8s ease forwards}
+.hero-left>*:nth-child(1){animation-delay:.2s}
+.hero-left>*:nth-child(2){animation-delay:.4s}
+.hero-left>*:nth-child(3){animation-delay:.6s}
+.hero-left>*:nth-child(4){animation-delay:.8s}
+.hero-left>*:nth-child(5){animation-delay:1s}
+@keyframes heroIn{to{opacity:1;transform:translateY(0)}}
+
+/* ===== PULSE GLOW ON STAT CARDS ===== */
+.pill{animation:pillPop .6s ease forwards;opacity:0;transform:scale(.8)}
+.pill:nth-child(1){animation-delay:1.1s}
+.pill:nth-child(2){animation-delay:1.25s}
+.pill:nth-child(3){animation-delay:1.4s}
+.pill:nth-child(4){animation-delay:1.55s}
+@keyframes pillPop{to{opacity:1;transform:scale(1)}}
+
+/* ===== TREK TABLE ROW ENTRANCE ===== */
+.trek-table tbody tr{opacity:0;transform:translateX(-20px);animation:rowSlide .5s ease forwards}
+.trek-table tbody tr:nth-child(1){animation-delay:.1s}
+.trek-table tbody tr:nth-child(2){animation-delay:.2s}
+.trek-table tbody tr:nth-child(3){animation-delay:.3s}
+.trek-table tbody tr:nth-child(4){animation-delay:.4s}
+.trek-table tbody tr:nth-child(5){animation-delay:.5s}
+.trek-table tbody tr:nth-child(6){animation-delay:.6s}
+@keyframes rowSlide{to{opacity:1;transform:translateX(0)}}
+
+/* ===== MOUNTAIN SILHOUETTE DIVIDER ===== */
+.mountain-div{width:100%;height:80px;position:relative;overflow:hidden;margin:-1px 0}
+.mountain-div svg{width:100%;height:100%;display:block}
+</style>
+</head>
+<body>
+<!-- SNOWFALL -->
+<div class="snowfall" id="snowfall"></div>
+
+<nav class="nav"><div class="logo">✦ TripPlan</div><div class="btns"><a class="nb" id="waShare" target="_blank" title="WhatsApp">💬</a><button class="nb" onclick="copyLink()" id="copyBtn" title="Copy">🔗</button><button class="nb" onclick="toggleTheme()" id="themeBtn" title="Theme">🌙</button></div></nav>
+<section class="hero">
+<!-- Floating clouds -->
+<div class="hero-clouds"><div class="cloud">☁️</div><div class="cloud">⛅</div><div class="cloud">☁️</div><div class="cloud">🌤️</div></div>
+<div class="hero-left"><div class="hero-ey"><span class="dot"></span> Trip starts soon!</div><h1>Kedarkantha<br><span>Winter Trek</span></h1><p class="hero-desc">A <b>10-day</b> winter snow trek in Uttarakhand — pine forests, frozen Juda Ka Talab, and a 12,500 ft summit sunrise over Swargarohini &amp; Bandarpoonch — on <b>~₹16K</b> by train from Chennai.</p><div class="cd-row" id="countdown"><div class="cd-item"><div class="n" id="cd-d">--</div><div class="l">Days</div></div><div class="cd-item"><div class="n" id="cd-h">--</div><div class="l">Hours</div></div><div class="cd-item"><div class="n" id="cd-m">--</div><div class="l">Min</div></div><div class="cd-item"><div class="n" id="cd-s">--</div><div class="l">Sec</div></div></div><div class="hero-pills"><div class="pill orange">~₹16K</div><div class="pill green">~20 km Trek</div><div class="pill blue">25 Dec – 3 Jan</div><div class="pill purple">Easy–Moderate</div></div></div><div class="hero-right"><img src="Kedarkantha.jpg" alt="Kedarkantha" onerror="this.outerHTML='<div class=hero-fb></div>'"></div></section>
+<style>
+/* MAP — dramatic shadow + border glow */
+#map{width:100%;height:500px;border-radius:var(--r);box-shadow:var(--sh2),0 0 0 4px rgba(255,94,58,.08);border:2px solid rgba(255,94,58,.15)}
+
+/* GALLERY — bigger cards, stronger shadows */
+.gal-scroll{display:flex;gap:20px;overflow-x:auto;padding:10px 0 20px;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch}
+.gal-scroll::-webkit-scrollbar{height:8px}
+.gal-scroll::-webkit-scrollbar-thumb{background:linear-gradient(90deg,var(--c1),var(--c2));border-radius:10px}
+.gal-card{flex:0 0 300px;scroll-snap-align:start;border-radius:var(--r);overflow:hidden;position:relative;aspect-ratio:3/4;cursor:pointer;transition:all .4s;box-shadow:var(--sh2)}
+.gal-card:hover{transform:scale(1.04) translateY(-8px);box-shadow:0 20px 50px rgba(0,0,0,.2)}
+.gal-card img{width:100%;height:100%;object-fit:cover;transition:transform .6s}
+.gal-card:hover img{transform:scale(1.08)}
+.gal-card .gal-ov{position:absolute;bottom:0;left:0;right:0;padding:60px 20px 20px;background:linear-gradient(transparent,rgba(0,0,0,.85));color:#fff}
+.gal-ov .gd{font-size:.65rem;text-transform:uppercase;letter-spacing:2px;color:var(--c3);font-weight:700}
+.gal-ov .gn{font-size:1.2rem;font-weight:800;margin-top:4px}
+.gal-ov .gw{font-size:.75rem;color:#ddd;margin-top:4px}
+
+/* TREK TABLE — colorful rows with left accent */
+.trek-table{width:100%;border-collapse:separate;border-spacing:0 8px;border-radius:var(--r)}
+.trek-table thead{background:linear-gradient(135deg,var(--c4),#0ea5a0);color:#fff;border-radius:var(--r)}
+.trek-table th{padding:16px 18px;font-size:.78rem;text-transform:uppercase;letter-spacing:1.5px;font-weight:700;text-align:left}
+.trek-table th:first-child{border-radius:14px 0 0 14px}
+.trek-table th:last-child{border-radius:0 14px 14px 0}
+.trek-table td{padding:16px 18px;font-size:.9rem;background:var(--card);color:var(--text);box-shadow:var(--sh)}
+.trek-table td:first-child{border-radius:12px 0 0 12px;border-left:4px solid var(--c1)}
+.trek-table td:last-child{border-radius:0 12px 12px 0}
+.trek-table tr:hover td{background:rgba(52,199,89,.06);transform:scale(1.01)}
+.trek-table .day-num{font-weight:900;color:var(--c1);font-size:1.1rem}
+.trek-table .elev-up{color:var(--c1);font-weight:700;font-size:.9rem}
+.trek-table .elev-down{color:var(--c4);font-weight:700;font-size:.9rem}
+.trek-table .note{font-size:.8rem;color:var(--text2);max-width:220px}
+
+/* ALTITUDE — premium chart */
+.alt-box{background:var(--card);border-radius:var(--r);padding:32px 24px 20px;box-shadow:var(--sh2);overflow:hidden;border:2px solid rgba(52,199,89,.15);position:relative}
+.alt-box::before{content:'⛰️ Peak: 12,500 ft (Summit)';position:absolute;top:16px;right:20px;font-size:.72rem;color:var(--c4);font-weight:700;background:rgba(52,199,89,.08);padding:6px 14px;border-radius:100px}
+.alt-box svg{width:100%;height:320px}
+.alt-label{font-size:.6rem;fill:var(--text3);font-family:'Outfit',sans-serif;font-weight:500}
+.alt-val{font-size:.58rem;fill:var(--c4);font-family:'Outfit',sans-serif;font-weight:700}
+.alt-pt{cursor:pointer;transition:all .3s}
+.alt-pt:hover{r:10;filter:drop-shadow(0 0 8px rgba(52,199,89,.6))}
+.alt-ln{fill:none;stroke:var(--c4);stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 2px 4px rgba(52,199,89,.2))}
+.alt-ar{opacity:.2}
+.alt-gr{stroke:rgba(0,0,0,.04);stroke-width:1;stroke-dasharray:3,6}
+.dark .alt-gr{stroke:rgba(255,255,255,.04)}
+.alt-an{stroke-dasharray:1500;stroke-dashoffset:1500;animation:draw 3.5s ease forwards .5s}
+@keyframes draw{to{stroke-dashoffset:0}}
+
+/* ITINERARY — cards with colored left border based on type */
+.itin-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(350px,1fr));gap:20px}
+.itin-card{background:var(--card);border-radius:var(--r);overflow:hidden;box-shadow:var(--sh);transition:all .35s;cursor:pointer;border:2px solid transparent;border-left:5px solid var(--c1);position:relative}
+.itin-card:hover{transform:translateY(-6px) scale(1.01);box-shadow:var(--sh2);border-color:rgba(255,94,58,.2)}
+.itin-card::after{content:'';position:absolute;top:0;right:0;width:80px;height:80px;background:radial-gradient(circle,rgba(255,94,58,.04) 0%,transparent 70%);pointer-events:none}
+.itin-top{padding:6px 20px 0;display:flex;align-items:center}
+.itin-badge{display:inline-block;padding:7px 16px;border-radius:0 0 12px 12px;font-size:.65rem;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;color:#fff}
+.itin-badge.trek{background:linear-gradient(135deg,var(--c4),#0ea5a0)}
+.itin-badge.city{background:linear-gradient(135deg,var(--c6),#8944ab)}
+.itin-badge.travel{background:linear-gradient(135deg,var(--c1),var(--c2))}
+.itin-badge.beach{background:linear-gradient(135deg,var(--c3),var(--c2))}
+.itin-body{padding:18px 22px 22px}
+.itin-day{font-size:.72rem;color:var(--c1);font-weight:800;text-transform:uppercase;letter-spacing:2px;margin-bottom:8px}
+.itin-card h3{font-size:1.1rem;font-weight:700;margin-bottom:10px;line-height:1.35}
+.itin-meta{display:flex;flex-direction:column;gap:6px;margin-bottom:12px;padding:10px 14px;background:var(--bg2);border-radius:10px}
+.itin-meta span{font-size:.8rem;display:flex;align-items:center;gap:8px}
+.itin-meta .weather{color:#0284c7;font-weight:500}
+.itin-meta .carry{color:var(--c2);font-weight:500}
+.itin-card p{font-size:.88rem;color:var(--text2);line-height:1.7}
+
+/* BUDGET — bigger bars, colored left accent per row */
+.budget-list{display:flex;flex-direction:column;gap:12px}
+.bud-row{display:flex;align-items:center;gap:16px;background:var(--card);border-radius:var(--r2);padding:18px 22px;box-shadow:var(--sh);transition:all .3s;border-left:4px solid var(--c1)}
+.bud-row:hover{transform:translateX(6px);box-shadow:var(--sh2);border-left-color:var(--c2)}
+.bud-row:nth-child(even){border-left-color:var(--c4)}
+.bud-row:nth-child(even):hover{border-left-color:var(--c5)}
+.bud-icon{font-size:1.6rem;flex-shrink:0;width:44px;height:44px;display:flex;align-items:center;justify-content:center;background:var(--bg2);border-radius:12px}
+.bud-info{flex:1}.bud-info .bud-name{font-size:.92rem;font-weight:700}.bud-info .bud-npr{font-size:.72rem;color:var(--c2);margin-top:2px;font-weight:500}
+.bud-bar-wrap{width:140px;height:10px;background:rgba(0,0,0,.05);border-radius:10px;overflow:hidden;flex-shrink:0}
+.dark .bud-bar-wrap{background:rgba(255,255,255,.08)}
+.bud-bar{height:100%;border-radius:10px;transition:width 1.5s ease}
+.bud-amt{font-size:1.1rem;font-weight:900;color:var(--c1);min-width:80px;text-align:right}
+
+/* CHECKLIST — colored top bar + stronger visual */
+.check-wrap{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px}
+.check-box{background:var(--card);border-radius:var(--r);overflow:hidden;box-shadow:var(--sh);transition:all .3s;border:1px solid rgba(0,0,0,.04)}
+.check-box:hover{box-shadow:var(--sh2);transform:translateY(-2px)}
+.check-header{padding:18px 22px;font-weight:700;font-size:1rem;display:flex;align-items:center;gap:10px}
+.check-header.docs{background:linear-gradient(135deg,rgba(255,94,58,.08),rgba(255,94,58,.02));color:var(--c1);border-bottom:3px solid var(--c1)}
+.check-header.money{background:linear-gradient(135deg,rgba(255,204,0,.08),rgba(255,204,0,.02));color:#b8860b;border-bottom:3px solid var(--c3)}
+.check-header.gear{background:linear-gradient(135deg,rgba(52,199,89,.08),rgba(52,199,89,.02));color:var(--c4);border-bottom:3px solid var(--c4)}
+.check-header.elec{background:linear-gradient(135deg,rgba(90,200,250,.08),rgba(90,200,250,.02));color:var(--c5);border-bottom:3px solid var(--c5)}
+.check-header.ess{background:linear-gradient(135deg,rgba(175,82,222,.08),rgba(175,82,222,.02));color:var(--c6);border-bottom:3px solid var(--c6)}
+.check-header.beach{background:linear-gradient(135deg,rgba(255,149,0,.08),rgba(255,149,0,.02));color:var(--c2);border-bottom:3px solid var(--c2)}
+.check-body{padding:10px 22px 18px}
+.check-body label{display:flex;align-items:center;gap:12px;padding:11px 0;font-size:.88rem;color:var(--text2);cursor:pointer;border-bottom:1px solid rgba(0,0,0,.04);transition:all .2s}
+.dark .check-body label{border-color:rgba(255,255,255,.04)}
+.check-body label:last-child{border-bottom:none}
+.check-body label:hover{color:var(--text);padding-left:4px}
+.check-body input[type="checkbox"]{width:22px;height:22px;accent-color:var(--c4);cursor:pointer;flex-shrink:0;border-radius:6px}
+.check-body label.checked{text-decoration:line-through;opacity:.3}
+
+/* TIPS — gradient top bar always visible + colored bg tint */
+.tips-row{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.tip-c{background:var(--card);border-radius:var(--r);padding:0;box-shadow:var(--sh);transition:all .35s;position:relative;overflow:hidden;border:1px solid rgba(0,0,0,.04)}
+.tip-c:hover{transform:translateY(-6px);box-shadow:var(--sh2)}
+.tip-top{height:6px;background:linear-gradient(90deg,var(--c1),var(--c2),var(--c3),var(--c4),var(--c5),var(--c6));background-size:200% 100%;animation:tipGrad 4s linear infinite}
+@keyframes tipGrad{0%{background-position:0% 0}100%{background-position:200% 0}}
+.tip-inner{padding:24px 22px}
+.tip-c .tip-bg{position:absolute;bottom:-10px;right:-10px;font-size:5rem;opacity:.04}
+.tip-c .te{font-size:2.2rem;margin-bottom:14px}
+.tip-c h4{font-size:1rem;font-weight:700;margin-bottom:8px}
+.tip-c p{font-size:.82rem;color:var(--text2);line-height:1.65}
+
+/* QR */
+.qr-wrap{text-align:center}
+.qr-card{display:inline-block;background:var(--card);border-radius:var(--r);padding:36px;box-shadow:var(--sh2);border:2px solid rgba(255,94,58,.1)}
+.qr-card p{margin-top:16px;font-size:.85rem;color:var(--text2)}
+
+/* FOOTER */
+footer{text-align:center;padding:56px 24px;border-top:2px solid rgba(0,0,0,.04);max-width:1200px;margin:0 auto}
+.dark footer{border-color:rgba(255,255,255,.06)}
+.fnav{display:flex;justify-content:center;gap:28px;margin-bottom:18px;flex-wrap:wrap}
+.fnav a{font-size:.85rem;color:var(--text2);text-decoration:none;font-weight:600;cursor:pointer;padding:6px 14px;border-radius:100px;transition:all .2s}
+.fnav a:hover{color:var(--c1);background:rgba(255,94,58,.06)}
+footer small{font-size:.78rem;color:var(--text3)}
+
+/* MUSIC */
+.mu{position:fixed;bottom:24px;right:24px;z-index:999;width:60px;height:60px;border-radius:50%;border:none;cursor:pointer;background:linear-gradient(135deg,var(--c1),var(--c2));display:flex;align-items:center;justify-content:center;font-size:1.5rem;box-shadow:0 8px 30px rgba(255,94,58,.4);transition:all .3s}
+.mu:hover{transform:scale(1.12)}
+.mu.on{animation:mub .5s ease infinite alternate}
+@keyframes mub{from{transform:scale(1)}to{transform:scale(1.1)}}
+
+/* SECTION DIVIDERS — wave shapes between sections */
+.wave-div{width:100%;height:60px;margin:-1px 0;display:block}
+.wave-div.orange{fill:var(--bg2)}
+.wave-div.white{fill:var(--bg)}
+
+/* RESPONSIVE */
+@media(max-width:900px){.hero{grid-template-columns:1fr;min-height:auto}.hero-left{padding:100px 24px 40px}.hero-right{height:300px}.hero-right::after{background:linear-gradient(to top,var(--bg) 0%,transparent 40%)}.itin-grid{grid-template-columns:1fr}.tips-row{grid-template-columns:1fr}.trek-table{font-size:.8rem}.trek-table th,.trek-table td{padding:10px 12px}}
+@media(max-width:600px){.hero h1{font-size:2rem}.cd-row{gap:6px}.cd-item{padding:10px 12px;min-width:60px}.cd-item .n{font-size:1.4rem}.bud-bar-wrap{display:none}.sec{padding:50px 16px}.tips-row{grid-template-columns:1fr}}
+</style>
+
+<!-- MOUNTAIN DIVIDER -->
+<div class="mountain-div">
+<svg viewBox="0 0 1440 80" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+  <path d="M0,80 L0,50 L120,30 L240,55 L360,20 L480,45 L600,10 L720,40 L840,15 L960,35 L1080,5 L1200,30 L1320,18 L1440,40 L1440,80 Z" fill="var(--bg2)" opacity=".6"/>
+  <path d="M0,80 L0,60 L180,40 L360,65 L540,30 L720,55 L900,25 L1080,50 L1260,35 L1440,55 L1440,80 Z" fill="var(--bg2)"/>
+</svg>
+</div>
+
+<!-- MAP -->
+<div class="sec-alt"><div class="sec">
+  <div class="sec-title"><div class="icon" style="background:linear-gradient(135deg,var(--c1),var(--c2))">🗺️</div><div><h2>Route Map</h2><small>Click markers for details · Click itinerary cards to fly here</small></div></div>
+  <div id="map"></div>
+</div></div>
+
+<!-- GALLERY -->
+<div class="sec">
+  <div class="sec-title"><div class="icon" style="background:linear-gradient(135deg,var(--c6),#8944ab)">📸</div><div><h2>Destination Gallery</h2><small>Scroll sideways to explore</small></div></div>
+  <div class="gal-scroll" id="galScroll"></div>
+</div>
+
+<!-- TREK TABLE -->
+<div class="sec-alt"><div class="sec">
+  <div class="sec-title"><div class="icon" style="background:linear-gradient(135deg,var(--c4),#0ea5a0)">🥾</div><div><h2>Kedarkantha Trek Route</h2><small>Sankri → Juda Ka Talab → Base Camp → Summit → Sankri · ~20 km on foot</small></div></div>
+  <table class="trek-table"><thead><tr><th>Day</th><th>Route</th><th>Dist</th><th>Elevation</th><th>Notes</th></tr></thead><tbody>
+    <tr><td class="day-num">1</td><td>Dehradun → Purola → Mori → Sankri (6,398 ft)</td><td>~200km drive</td><td class="elev-up">+4,270 ft</td><td class="note">8–9 hr drive along Tons River</td></tr>
+    <tr><td class="day-num">2</td><td>Sankri → Juda Ka Talab (9,104 ft)</td><td>4km</td><td class="elev-up">+2,690 ft</td><td class="note">Permit checkpost ~300m from trailhead; pine &amp; oak forest</td></tr>
+    <tr><td class="day-num">3</td><td>Juda Ka Talab → Base Camp (11,253 ft)</td><td>3–4km</td><td class="elev-up">+2,130 ft</td><td class="note">Short day — rest &amp; acclimatise</td></tr>
+    <tr><td class="day-num">4</td><td>Base → Summit (12,500 ft) → Juda Ka Talab</td><td>~9km</td><td class="elev-up">+1,250 ft/<span class="elev-down">-3,380 ft</span></td><td class="note">Start ~3 AM, microspikes 🏔️</td></tr>
+    <tr><td class="day-num">5</td><td>Juda Ka Talab → Sankri</td><td>4km</td><td class="elev-down">-2,690 ft</td><td class="note">Easy descent 🏁</td></tr>
+    <tr><td class="day-num">6</td><td>Sankri → Dehradun</td><td>~200km drive</td><td class="elev-down">-4,270 ft</td><td class="note">Leave early, reach ~6–7 PM</td></tr>
+  </tbody></table>
+
+  <!-- ALTITUDE — same section, no gap -->
+  <div style="margin-top:40px">
+    <h3 style="font-size:1.1rem;font-weight:700;margin-bottom:16px;display:flex;align-items:center;gap:10px">⛰️ Altitude Profile</h3>
+    <div class="alt-box"><svg viewBox="0 0 900 320" id="altSvg"></svg></div>
+  </div>
+</div></div>
+
+<!-- ITINERARY -->
+<div class="sec-alt"><div class="sec">
+  <div class="sec-title"><div class="icon" style="background:linear-gradient(135deg,var(--c2),var(--c3))">📅</div><div><h2>Day-by-Day Itinerary</h2><small>Click any card to fly to that location on the map</small></div></div>
+  <div class="itin-grid" id="itinGrid"></div>
+</div></div>
+
+<!-- BUDGET -->
+<div class="sec">
+  <div class="sec-title"><div class="icon" style="background:linear-gradient(135deg,var(--c3),var(--c2))">💰</div><div><h2>Budget Breakdown</h2><small>Per person · Total ~₹16K</small></div></div>
+  <div class="budget-list" id="budgetList"></div>
+  <div style="margin-top:20px;padding:18px 24px;border-radius:var(--r2);background:rgba(52,199,89,.06);border:1px solid rgba(52,199,89,.12);font-size:.85rem;color:var(--text2)">💡 <b style="color:var(--c4)">Save money:</b> Sankri-to-Sankri packages are ₹4,000–5,500; a govt bus Dehradun→Sankri is ~₹300–450 vs ₹1,000 shared cab. Carry <b style="color:#b8860b">₹5–6K cash</b> — Sankri has no reliable ATM.</div>
+</div>
+
+<!-- CHECKLIST -->
+<div class="sec-alt"><div class="sec">
+  <div class="sec-title"><div class="icon" style="background:linear-gradient(135deg,var(--c1),#e8453a)">🎒</div><div><h2>Packing Checklist</h2><small>Saved in your browser automatically</small></div></div>
+  <div class="check-wrap">
+    <div class="check-box"><div class="check-header docs">📄 Documents</div><div class="check-body"><label><input type="checkbox" onchange="tc(this)"><span>🪪 Aadhaar (original + copy)</span></label><label><input type="checkbox" onchange="tc(this)"><span>🚆 Train tickets — all 4 legs (via Delhi)</span></label><label><input type="checkbox" onchange="tc(this)"><span>🩺 Medical fitness certificate</span></label><label><input type="checkbox" onchange="tc(this)"><span>📋 Trek booking + operator contact</span></label><label><input type="checkbox" onchange="tc(this)"><span>📸 Passport photos (2)</span></label></div></div>
+    <div class="check-box"><div class="check-header money">💰 Money</div><div class="check-body"><label><input type="checkbox" onchange="tc(this)"><span>💵 Cash ₹5–6K (no ATM at Sankri)</span></label><label><input type="checkbox" onchange="tc(this)"><span>🪙 Small notes for tea stalls</span></label><label><input type="checkbox" onchange="tc(this)"><span>💳 Debit/Credit card</span></label><label><input type="checkbox" onchange="tc(this)"><span>📱 UPI apps</span></label></div></div>
+    <div class="check-box"><div class="check-header gear">🥾 Trek Gear</div><div class="check-body"><label><input type="checkbox" onchange="tc(this)"><span>🥾 Trekking boots</span></label><label><input type="checkbox" onchange="tc(this)"><span>🧥 Down jacket</span></label><label><input type="checkbox" onchange="tc(this)"><span>🧤 Gloves + beanie</span></label><label><input type="checkbox" onchange="tc(this)"><span>🩳 Thermals</span></label><label><input type="checkbox" onchange="tc(this)"><span>🧦 Wool socks (3)</span></label><label><input type="checkbox" onchange="tc(this)"><span>🏔️ Trekking poles</span></label><label><input type="checkbox" onchange="tc(this)"><span>🦵 Gaiters (snow)</span></label><label><input type="checkbox" onchange="tc(this)"><span>😎 UV Sunglasses</span></label><label><input type="checkbox" onchange="tc(this)"><span>🧊 Microspikes</span></label></div></div>
+    <div class="check-box"><div class="check-header elec">🔌 Electronics</div><div class="check-body"><label><input type="checkbox" onchange="tc(this)"><span>📱 Phone + charger</span></label><label><input type="checkbox" onchange="tc(this)"><span>🔋 Power bank 20K mAh</span></label><label><input type="checkbox" onchange="tc(this)"><span>📷 Camera + battery</span></label><label><input type="checkbox" onchange="tc(this)"><span>🔦 Headlamp</span></label><label><input type="checkbox" onchange="tc(this)"><span>🔌 Adapter</span></label></div></div>
+    <div class="check-box"><div class="check-header ess">🧴 Essentials</div><div class="check-body"><label><input type="checkbox" onchange="tc(this)"><span>☀️ Sunscreen SPF50</span></label><label><input type="checkbox" onchange="tc(this)"><span>💊 First aid + Diamox</span></label><label><input type="checkbox" onchange="tc(this)"><span>💧 Water bottle</span></label><label><input type="checkbox" onchange="tc(this)"><span>🧻 Toilet paper</span></label><label><input type="checkbox" onchange="tc(this)"><span>🍫 Energy bars</span></label><label><input type="checkbox" onchange="tc(this)"><span>👄 Lip balm SPF</span></label></div></div>
+    <div class="check-box"><div class="check-header beach">❄️ Cold Extras</div><div class="check-body"><label><input type="checkbox" onchange="tc(this)"><span>🧤 Waterproof outer gloves</span></label><label><input type="checkbox" onchange="tc(this)"><span>🧣 Balaclava / neck gaiter</span></label><label><input type="checkbox" onchange="tc(this)"><span>🔥 Hand warmers</span></label><label><input type="checkbox" onchange="tc(this)"><span>🎒 40–50L backpack + rain cover</span></label><label><input type="checkbox" onchange="tc(this)"><span>🛍️ Ziplocs to keep clothes dry</span></label></div></div>
+  </div>
+</div></div>
+
+<!-- TIPS -->
+<div class="sec">
+  <div class="sec-title"><div class="icon" style="background:linear-gradient(135deg,var(--c5),#0284c7)">💡</div><div><h2>Travel Tips</h2><small>Pro tips from experienced trekkers</small></div></div>
+  <div class="tips-row">
+    <div class="tip-c"><div class="tip-top"></div><div class="tip-inner"><div class="tip-bg">💵</div><div class="te">💵</div><h4>Carry Cash</h4><p>Last reliable ATMs are in Purola/Dehradun. Mobile network is weak at Sankri and gone above it — tell family before you start.</p></div></div>
+    <div class="tip-c"><div class="tip-top"></div><div class="tip-inner"><div class="tip-bg">🏃</div><div class="te">🏃</div><h4>Train 4–6 Weeks</h4><p>Run 5 km in under 35 min and climb stairs with a loaded bag. Summit day is ~9 km in snow.</p></div></div>
+    <div class="tip-c"><div class="tip-top"></div><div class="tip-inner"><div class="tip-bg">🧊</div><div class="te">🧊</div><h4>Rent Gear in Sankri</h4><p>Microspikes, gaiters and poles rent cheaply in Sankri (~₹2–3K full set). Don't fly with them.</p></div></div>
+    <div class="tip-c"><div class="tip-top"></div><div class="tip-inner"><div class="tip-bg">🌡️</div><div class="te">🌡️</div><h4>Layer Up</h4><p>Base camp nights go −10°C to −15°C in Dec–Jan. Thermals + fleece + down jacket, sleep in dry socks.</p></div></div>
+    <div class="tip-c"><div class="tip-top"></div><div class="tip-inner"><div class="tip-bg">💧</div><div class="te">💧</div><h4>Stay Hydrated</h4><p>Drink 3–4 L a day even when cold. Headache or nausea at base camp? Tell your trek leader, don't push.</p></div></div>
+    <div class="tip-c"><div class="tip-top"></div><div class="tip-inner"><div class="tip-bg">✈️</div><div class="te">✈️</div><h4>Book Trains Now</h4><p>No direct train — book all 4 legs via Delhi on IRCTC now; Christmas–New Year trains fill fast. Keep 3–4 hr gap at Delhi for delays.</p></div></div>
+  </div>
+</div>
+
+<!-- QR -->
+<div class="sec-alt"><div class="sec qr-wrap">
+  <div class="sec-title" style="justify-content:center"><div class="icon" style="background:linear-gradient(135deg,var(--c1),var(--c6))">📱</div><div><h2>Share This Plan</h2><small>Scan QR with your travel buddies</small></div></div>
+  <div class="qr-card"><div id="qrCode"></div><p>Works on any phone camera</p></div>
+</div></div>
+
+<button class="mu" id="muBtn" onclick="toggleMusic()" title="Music">🎵</button>
+<footer><div class="fnav"><a onclick="document.querySelector('.hero').scrollIntoView({behavior:'smooth'})">↑ Top</a><a onclick="document.querySelector('.itin-grid').scrollIntoView({behavior:'smooth'})">Itinerary</a><a onclick="document.querySelector('.budget-list').scrollIntoView({behavior:'smooth'})">Budget</a><a onclick="document.querySelector('.check-wrap').scrollIntoView({behavior:'smooth'})">Checklist</a></div><small>✦ Kedarkantha · 12,500 ft · 25 Dec – 3 Jan · ~₹16K · Made with ❤️<br>Photos: Wikimedia Commons (CC BY-SA 4.0) — Kedarkantha Peak, Summit of Kedarkantha, Juda ka Talab, Base camp kedarkantha, Sankri, Clock Tower Dehradun</small></footer>
+
+<script>
+const places=[{name:"Chennai",lat:13.0827,lng:80.2707,day:"1,8",desc:"🚆 Home",color:"#0e5a8a",img:"",w:"27°C"},{name:"Dehradun",lat:30.3165,lng:78.0322,day:"1-2,7-8",desc:"🏙️ Gateway city",color:"#0e5a8a",img:"Dehradun.jpg",w:"8–20°C"},{name:"Purola",lat:30.8797,lng:78.0836,day:"2,7",desc:"🏧 Last reliable ATM",color:"#0e5a8a",img:"",w:"5°C"},{name:"Sankri",lat:31.0780,lng:78.1841,day:"2-3,6-7",desc:"🏡 Base village 6,398 ft",color:"#0e5a8a",img:"Sankri.jpg",w:"−2–10°C"},{name:"Juda Ka Talab",lat:31.0525,lng:78.1843,day:"3,5",desc:"🧊 Frozen lake 9,104 ft",color:"#0e5a8a",img:"JudaKaTalab.jpg",w:"−8°C"},{name:"Base Camp",lat:31.0451,lng:78.1789,day:"4",desc:"🏕️ 11,253 ft",color:"#0e5a8a",img:"BaseCamp.jpg",w:"−12°C"},{name:"Kedarkantha Summit",lat:31.0214,lng:78.1715,day:"5",desc:"🏔️ 12,500 ft!",color:"#d9772b",img:"Kedarkantha.jpg",w:"−15°C"}];
+const itinData=[{day:"25–26 Dec · Day 1–2",title:"🚆 Chennai → Delhi → Dehradun by train",w:"Chennai 27°C → Dehradun 8°C",carry:"Aadhaar, food, power bank, shawl",desc:"No direct train: Chennai → Delhi (~33–40 hr), then an overnight/day train Delhi → Dehradun (~6 hr). Must reach Dehradun by the morning of 27 Dec. Two nights on board — Sleeper coaches get very cold up north in December — carry a blanket or sleeping-bag liner, plus home food and a chain lock for your bag.",type:"travel",lat:30.3165,lng:78.0322},{day:"27 Dec · Day 3",title:"🚐 Dehradun → Sankri (~200 km, 8–9 hr)",w:"10°C → 0°C",carry:"Snacks, motion-sickness pills, cash",desc:"Trek package starts. Drive via Mussoorie, Purola, Mori along the Tons River. Draw cash at Purola. Rent gear in Sankri.",type:"travel",lat:31.0780,lng:78.1841},{day:"28 Dec · Trek 1",title:"🌲 Sankri → Juda Ka Talab (4 km, +2,690 ft)",w:"5°C → −8°C",carry:"Poles, layers, 2 L water",desc:"Forest permit at checkpost. Steady climb through pine & oak. Camp by the frozen Juda Ka Talab lake.",type:"trek",lat:31.0525,lng:78.1843},{day:"29 Dec · Trek 2",title:"🏕️ Juda Ka Talab → Base Camp (3–4 km, +2,130 ft)",w:"0°C → −12°C · Snow",carry:"Gaiters, down jacket, SPF50",desc:"Short climb through snowy meadows. Afternoon rest; first close look at the summit. Sleep early.",type:"trek",lat:31.0451,lng:78.1789},{day:"30 Dec · Trek 3",title:"🏔️ Summit 12,500 ft → Juda Ka Talab (~9 km)",w:"−15°C dawn → 0°C",carry:"Microspikes, headlamp, hand warmers",desc:"THE BIG DAY! Leave ~3 AM. Sunrise 360° view: Swargarohini, Bandarpoonch, Black Peak, Rupin ranges. Long descent back.",type:"trek",lat:31.0214,lng:78.1715},{day:"31 Dec · Trek 4",title:"🏁 Juda Ka Talab → Sankri 🎆",w:"−5°C → 8°C",carry:"Knee support, poles",desc:"Easy descent. Return rented gear. New Year's Eve in the mountains!",type:"trek",lat:31.0780,lng:78.1841},{day:"1 Jan · Day 8",title:"🚐 Sankri → Dehradun → board train",w:"5°C → 15°C",carry:"Neck pillow, train food",desc:"Leave Sankri ~7 AM, reach Dehradun evening. Book a train with buffer time — roads can be slow in snow.",type:"travel",lat:30.3165,lng:78.0322},{day:"2–3 Jan · Day 9–10",title:"🚆 Dehradun → Delhi → Chennai 🎉",w:"27°C",carry:"Charger, snacks",desc:"Dehradun → Delhi, then Delhi → Chennai. Check the connection works for reaching home on 3 Jan. Trip complete!",type:"travel",lat:13.0827,lng:80.2707}];
+const budgetData=[{icon:"🥾",name:"Trek Package",cost:8000,npr:"Dehradun→Dehradun: transport, stay, meals, permit",pct:100},{icon:"🚆",name:"Train via Delhi (Sleeper, both ways)",cost:2600,npr:"Chennai⇄Delhi ~₹900–1,100 + Delhi⇄Dehradun ~₹210–260, each way",pct:33},{icon:"🧊",name:"Gear Rental",cost:2500,npr:"Spikes, gaiters, poles in Sankri",pct:31},{icon:"🍱",name:"Food on Train (4 nights)",cost:1500,npr:"",pct:19},{icon:"🛍️",name:"Extras & Snacks",cost:1500,npr:"",pct:19}];
+
+// MAP
+const map=L.map('map',{scrollWheelZoom:false}).setView([31.05,78.19],11);
+let tl=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{attribution:'Imagery © Esri, Maxar, Earthstar Geographics',maxZoom:18}).addTo(map);
+L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',{maxZoom:18,pane:'overlayPane'}).addTo(map);
+L.polyline(places.map(p=>[p.lat,p.lng]),{color:'#fff',weight:3,opacity:.9,dashArray:'8,8'}).addTo(map);
+places.forEach(p=>{const ic=L.divIcon({className:'',html:`<div style="width:14px;height:14px;border-radius:50%;background:${p.color};border:3px solid #fff;box-shadow:0 2px 8px ${p.color}80"></div>`,iconSize:[14,14],iconAnchor:[7,7]});const m=L.marker([p.lat,p.lng],{icon:ic}).addTo(map);m.bindPopup(`<div style="font-family:Outfit,sans-serif"><b>${p.name}</b><br><span style="font-size:11px;color:#888">Day ${p.day} · ${p.w}</span><br>${p.desc}${p.img?`<br><img src="${p.img}" style="width:100%;border-radius:8px;margin-top:6px;max-height:100px;object-fit:cover" onerror="this.style.display='none'">`:''}</div>`,{maxWidth:240})});
+
+// GALLERY
+const gs=document.getElementById('galScroll');
+[{n:"Kedarkantha Summit",d:"Day 5",w:"−15°C ❄️",img:"Kedarkantha.jpg"},{n:"Summit View",d:"30 Dec",w:"Sunrise 🌄",img:"SummitView.jpg"},{n:"Juda Ka Talab",d:"Day 3,5",w:"−8°C 🧊",img:"JudaKaTalab.jpg"},{n:"Base Camp",d:"Day 4",w:"−12°C 🏕️",img:"BaseCamp.jpg"},{n:"Sankri",d:"Day 2,6",w:"0°C 🏡",img:"Sankri.jpg"},{n:"Dehradun",d:"Day 1,7",w:"15°C ⛅",img:"Dehradun.jpg"}].forEach(g=>{gs.innerHTML+=`<div class="gal-card"><img src="${g.img}" alt="${g.n}" loading="lazy" onerror="this.parentElement.style.background='linear-gradient(135deg,#5ac8fa,#34c759,#ffcc00)';this.style.display='none'"><div class="gal-ov"><div class="gd">${g.d}</div><div class="gn">${g.n}</div><div class="gw">${g.w}</div></div></div>`});
+
+// AUTO-SCROLL GALLERY — snap to next card every 1s
+(function(){
+  let paused=false;
+  let idx=0;
+  const cards=gs.querySelectorAll('.gal-card');
+  gs.addEventListener('mouseenter',()=>paused=true);
+  gs.addEventListener('mouseleave',()=>paused=false);
+  gs.addEventListener('touchstart',()=>paused=true);
+  gs.addEventListener('touchend',()=>{setTimeout(()=>paused=false,3000)});
+  setInterval(()=>{
+    if(paused||cards.length===0)return;
+    idx++;
+    if(idx>=cards.length)idx=0;
+    const cardWidth=cards[0].offsetWidth+20;
+    gs.scrollTo({left:cardWidth*idx,behavior:'smooth'});
+  },1000);
+})();
+
+// ITINERARY
+const ig=document.getElementById('itinGrid');
+itinData.forEach(d=>{ig.innerHTML+=`<div class="itin-card" data-lat="${d.lat}" data-lng="${d.lng}"><div class="itin-top"><span class="itin-badge ${d.type}">${d.type}</span></div><div class="itin-body"><div class="itin-day">${d.day}</div><h3>${d.title}</h3><div class="itin-meta"><span class="weather">🌡️ ${d.w}</span><span class="carry">🎒 ${d.carry}</span></div><p>${d.desc}</p></div></div>`});
+document.querySelectorAll('.itin-card').forEach(c=>{c.addEventListener('click',()=>{const la=+c.dataset.lat,ln=+c.dataset.lng;if(la&&ln){map.flyTo([la,ln],10,{duration:1.5});document.getElementById('map').scrollIntoView({behavior:'smooth',block:'center'})}})});
+
+// BUDGET
+const bl=document.getElementById('budgetList');
+budgetData.forEach(b=>{bl.innerHTML+=`<div class="bud-row"><div class="bud-icon">${b.icon}</div><div class="bud-info"><div class="bud-name">${b.name}</div>${b.npr?`<div class="bud-npr">${b.npr}</div>`:''}</div><div class="bud-bar-wrap"><div class="bud-bar" style="width:${b.pct}%;background:linear-gradient(90deg,var(--c1),var(--c2))"></div></div><div class="bud-amt">₹${b.cost.toLocaleString()}</div></div>`});
+
+// ALTITUDE
+const ad=[{n:"Sankri",a:6398},{n:"Juda Ka Talab",a:9104},{n:"Base Camp",a:11253},{n:"Summit",a:12500},{n:"Juda Ka Talab",a:9104},{n:"Sankri",a:6398}];
+const sv=document.getElementById('altSvg'),P={t:40,r:40,b:60,l:65},W=900-P.l-P.r,H=320-P.t-P.b,mx=13800,mn=5000;
+const xS=i=>P.l+i*(W/(ad.length-1)),yS=v=>P.t+H-((v-mn)/(mx-mn))*H;
+
+// Gradient defs
+sv.innerHTML=`<defs>
+  <linearGradient id="altFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#5fa8d3" stop-opacity=".35"/><stop offset="100%" stop-color="#5fa8d3" stop-opacity=".02"/></linearGradient>
+  <linearGradient id="altStroke" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#5fa8d3"/><stop offset="50%" stop-color="#0e5a8a"/><stop offset="100%" stop-color="#5fa8d3"/></linearGradient>
+</defs>`;
+
+// Grid lines
+[6000,8000,10000,12000].forEach(v=>{const y=yS(v);sv.innerHTML+=`<line class="alt-gr" x1="${P.l}" y1="${y}" x2="${P.l+W}" y2="${y}"/><text class="alt-label" x="${P.l-10}" y="${y+4}" text-anchor="end">${v.toLocaleString()} ft</text>`});
+
+// Area fill
+let ar=`M ${xS(0)} ${yS(ad[0].a)}`;ad.forEach((d,i)=>{if(i)ar+=` L ${xS(i)} ${yS(d.a)}`});ar+=` L ${xS(ad.length-1)} ${P.t+H} L ${xS(0)} ${P.t+H} Z`;
+sv.innerHTML+=`<path class="alt-ar" d="${ar}" fill="url(#altFill)"/>`;
+
+// Line with gradient stroke
+let ln=`M ${xS(0)} ${yS(ad[0].a)}`;ad.forEach((d,i)=>{if(i)ln+=` L ${xS(i)} ${yS(d.a)}`});
+sv.innerHTML+=`<path class="alt-ln alt-an" d="${ln}" style="stroke:url(#altStroke)"/>`;
+
+// Points, labels, values
+ad.forEach((d,i)=>{
+  const x=xS(i),y=yS(d.a);
+  const isMax=d.a===12500;
+  const r=isMax?9:6;
+  const fill=isMax?'#d9772b':'#0e5a8a';
+  sv.innerHTML+=`<circle class="alt-pt" cx="${x}" cy="${y}" r="${r}" fill="${fill}" stroke="#fff" stroke-width="3"/>`;
+  sv.innerHTML+=`<text class="alt-label" x="${x}" y="${P.t+H+22}" text-anchor="middle" font-weight="600">${d.n}</text>`;
+  sv.innerHTML+=`<text class="alt-val" x="${x}" y="${y-16}" text-anchor="middle" fill="${fill}" font-size=".65rem" font-weight="800">${d.a.toLocaleString()} ft</text>`;
+  if(isMax) sv.innerHTML+=`<text x="${x}" y="${y-32}" text-anchor="middle" font-size=".6rem" fill="#d9772b" font-weight="700" font-family="Outfit">🏔️ SUMMIT</text>`;
+});
+
+// COUNTDOWN
+function tick(){const t=new Date('2026-12-25T06:00:00+05:30')-new Date();if(t<=0)return;document.getElementById('cd-d').textContent=String(Math.floor(t/864e5)).padStart(2,'0');document.getElementById('cd-h').textContent=String(Math.floor(t%864e5/36e5)).padStart(2,'0');document.getElementById('cd-m').textContent=String(Math.floor(t%36e5/6e4)).padStart(2,'0');document.getElementById('cd-s').textContent=String(Math.floor(t%6e4/1e3)).padStart(2,'0')}
+tick();setInterval(tick,1000);
+
+// THEME
+function toggleTheme(){document.body.classList.toggle('dark');const d=document.body.classList.contains('dark');document.getElementById('themeBtn').textContent=d?'☀️':'🌙';map.removeLayer(tl);tl=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{attribution:'Imagery © Esri, Maxar, Earthstar Geographics',maxZoom:18}).addTo(map)}
+
+// CHECKLIST
+function tc(el){el.parentElement.classList.toggle('checked',el.checked);sc()}
+function sc(){const s=[];document.querySelectorAll('.check-body input[type="checkbox"]').forEach(c=>s.push(c.checked));localStorage.setItem('tc_kk',JSON.stringify(s))}
+(function(){const s=localStorage.getItem('tc_kk');if(s)JSON.parse(s).forEach((v,i)=>{const c=document.querySelectorAll('.check-body input[type="checkbox"]');if(c[i]&&v){c[i].checked=true;c[i].parentElement.classList.add('checked')}})})();
+
+// SHARE
+const url=location.href;document.getElementById('waShare').href=`https://wa.me/?text=${encodeURIComponent('Kedarkantha trek plan! 🏔️❄️\n'+url)}`;
+function copyLink(){navigator.clipboard.writeText(url).then(()=>{const b=document.getElementById('copyBtn');b.textContent='✅';setTimeout(()=>b.textContent='🔗',2000)})}
+
+// QR
+try{const q=qrcode(0,'M');q.addData(url);q.make();document.getElementById('qrCode').innerHTML=q.createImgTag(5,8)}catch(e){}
+
+// MUSIC
+let mp=false,ac,os;function toggleMusic(){const b=document.getElementById('muBtn');if(!mp){ac=new(window.AudioContext||window.webkitAudioContext)();os=ac.createOscillator();const g=ac.createGain();os.type='sine';os.frequency.setValueAtTime(440,ac.currentTime);g.gain.setValueAtTime(.04,ac.currentTime);os.connect(g).connect(ac.destination);os.start();const n=[440,494,523,587,659,587,523,494];let i=0;const iv=setInterval(()=>{if(!mp){clearInterval(iv);return}os.frequency.setValueAtTime(n[i%n.length],ac.currentTime);i++},800);b.classList.add('on');b.textContent='🔊';mp=true}else{if(os)os.stop();if(ac)ac.close();b.classList.remove('on');b.textContent='🎵';mp=false}}
+
+// ===== SNOWFALL =====
+(function(){
+  const c=document.getElementById('snowfall');
+  const fl=['❄','❅','❆','✧','✦','⋆'];
+  for(let i=0;i<40;i++){
+    const f=document.createElement('div');
+    f.className='snowflake';
+    f.textContent=fl[Math.floor(Math.random()*fl.length)];
+    f.style.left=Math.random()*100+'%';
+    f.style.fontSize=(Math.random()*14+10)+'px';
+    f.style.opacity=Math.random()*0.5+0.3;
+    f.style.animationDuration=(Math.random()*8+5)+'s';
+    f.style.animationDelay=(Math.random()*8)+'s';
+    c.appendChild(f);
+  }
+})();
+
+// ===== SCROLL REVEAL =====
+const sObs=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');sObs.unobserve(e.target)}})},{threshold:0.08});
+document.querySelectorAll('.sec').forEach(s=>sObs.observe(s));
+
+// ===== PARALLAX HERO IMAGE =====
+window.addEventListener('scroll',()=>{const h=document.querySelector('.hero-right img');if(h)h.style.transform='translateY('+window.scrollY*0.25+'px) scale(1.05)'});
+</script>
+<style id="theme">
+/* ===== Alpine theme — placed last so it wins ===== */
+:root{--c1:#0e5a8a;--c2:#d9772b;--c3:#e8a93a;--c4:#2f7d5b;--c5:#5fa8d3;--c6:#3d5a80;
+--bg:#f7f9fc;--bg2:#eef3f8;--bg3:#f3f7fb;--card:#fff;--text:#0f1e2e;--text2:#4a5b6d;--text3:#7f8fa1;--line:rgba(15,30,46,.09);
+--sh:0 1px 2px rgba(15,30,46,.04),0 4px 14px rgba(15,30,46,.05);--sh2:0 2px 6px rgba(15,30,46,.06),0 16px 32px rgba(15,30,46,.08);--r:16px;--r2:12px}
+.dark{--c1:#7cbbe3;--c5:#8cc4e6;--bg:#0c1620;--bg2:#112030;--bg3:#0f1b27;--card:#162738;--text:#e8eef5;--text2:#a8b6c5;--text3:#71849a;--line:rgba(255,255,255,.08);--sh:0 4px 14px rgba(0,0,0,.35);--sh2:0 12px 28px rgba(0,0,0,.45)}
+body{background:var(--bg)}
+body::before{display:none}
+h1,.sec-title h2,.itin-card h3,.tip-c h4{font-family:'Fraunces',Georgia,serif;letter-spacing:-.01em}
+.sec-title h2{font-weight:700;font-size:1.75rem}
+/* nav */
+.nav{background:rgba(12,22,32,.35);border-bottom:1px solid rgba(255,255,255,.12)}
+.nav.solid,.dark .nav{background:rgba(247,249,252,.85);border-color:var(--line)}
+.dark .nav.solid{background:rgba(12,22,32,.85)}
+.nav .logo{color:#fff;font-weight:700;letter-spacing:.04em}
+.nav.solid .logo{color:var(--c1)}
+.nav .nb{border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.12);color:#fff;border-radius:10px}
+.nav.solid .nb{border-color:var(--line);background:var(--card);color:var(--text)}
+/* hero: full-bleed photo */
+.hero{display:block;min-height:92vh;position:relative;background:#0c1620}
+.hero-right{position:absolute;inset:0}
+.hero-right img{transform:none!important}
+.hero-right::after{background:linear-gradient(90deg,rgba(8,18,30,.88) 0%,rgba(8,18,30,.55) 45%,rgba(8,18,30,.1) 100%),linear-gradient(0deg,rgba(8,18,30,.6),transparent 40%)}
+.hero-left{position:relative;z-index:2;background:none;min-height:92vh;max-width:640px;padding:120px 56px 64px;color:#fff}
+.hero h1{font-size:clamp(2.6rem,6vw,4.6rem);font-weight:700;line-height:1.02;color:#fff}
+.hero h1 span{background:none;-webkit-text-fill-color:#9fd0ef;color:#9fd0ef;font-style:italic;font-weight:500}
+.hero-desc{color:rgba(255,255,255,.82)}
+.hero-desc b{color:#fff}
+.hero-ey{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.2)}
+.hero-ey .dot{background:var(--c3)}
+.cd-item{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);backdrop-filter:blur(8px)}
+.cd-item .n{color:#fff}.cd-item .l{color:rgba(255,255,255,.65)}
+.pill,.pill.orange,.pill.green,.pill.blue,.pill.purple{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);color:#fff}
+.cloud,.mountain-div{display:none}
+/* sections */
+.sec-alt{background:var(--bg2)}
+.sec-alt::before{display:none}
+.sec-title .icon{background:var(--card)!important;border:1px solid var(--line);border-radius:12px;width:46px;height:46px;font-size:1.3rem;box-shadow:var(--sh)}
+.sec-title small{color:var(--text3)}
+.snowflake{color:#a9d2ec;opacity:.4;text-shadow:none}
+#map{border:1px solid var(--line);box-shadow:var(--sh2);border-radius:var(--r)}
+.gal-card{border-radius:var(--r);box-shadow:var(--sh)}
+.gal-card:hover{transform:translateY(-4px);box-shadow:var(--sh2)}
+.gal-ov .gd{color:#ffd59a}
+.gal-scroll::-webkit-scrollbar-thumb{background:var(--c5)}
+/* table */
+.trek-table{border-spacing:0;background:var(--card);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;box-shadow:var(--sh)}
+.trek-table thead{background:var(--bg3);color:var(--text3)}
+.trek-table th{border-radius:0!important;border-bottom:1px solid var(--line)}
+.trek-table td{box-shadow:none;border-radius:0!important;border:0;border-bottom:1px solid var(--line);background:var(--card)}
+.trek-table tr:last-child td{border-bottom:0}
+.trek-table td:first-child{border-left:0}
+.trek-table tbody tr{opacity:1;transform:none;animation:none}
+.trek-table tr:hover td{background:var(--bg3);transform:none}
+.trek-table .day-num{color:var(--c1)}
+.trek-table .elev-up{color:var(--c2)}.trek-table .elev-down{color:var(--c4)}
+/* altitude */
+.alt-box{border:1px solid var(--line);box-shadow:var(--sh)}
+.alt-box::before{color:var(--c2);background:rgba(217,119,43,.1)}
+.alt-ln{stroke:var(--c1)!important;filter:none}
+.alt-an{animation:none;stroke-dashoffset:0}
+/* itinerary */
+.itin-card{border:1px solid var(--line);border-left:1px solid var(--line);box-shadow:var(--sh)}
+.itin-card:hover{transform:translateY(-3px);box-shadow:var(--sh2);border-color:rgba(14,90,138,.3)}
+.itin-card::after{display:none}
+.itin-top{padding:18px 22px 0}
+.itin-badge{border-radius:6px;padding:4px 10px;font-size:.62rem}
+.itin-badge.trek{background:rgba(47,125,91,.12);color:var(--c4)}
+.itin-badge.travel{background:rgba(14,90,138,.1);color:var(--c1)}
+.itin-badge.city,.itin-badge.beach{background:rgba(217,119,43,.12);color:var(--c2)}
+.itin-body{padding:10px 22px 22px}
+.itin-day{color:var(--text3);letter-spacing:1.5px}
+.itin-card h3{font-weight:700}
+.itin-meta{background:var(--bg3);border:1px solid var(--line)}
+.itin-meta .weather{color:var(--c1)}.itin-meta .carry{color:var(--text2)}
+/* budget */
+.bud-row{border:1px solid var(--line);border-left:1px solid var(--line)!important;box-shadow:none}
+.bud-row:hover{transform:none;box-shadow:var(--sh)}
+.bud-icon{background:var(--bg3)}
+.bud-info .bud-npr{color:var(--text3)}
+.bud-bar{background:var(--c1)!important}
+.bud-amt{color:var(--text);font-weight:800}
+/* checklist + tips */
+.check-box,.tip-c,.qr-card{border:1px solid var(--line);box-shadow:none}
+.check-header.docs,.check-header.money,.check-header.gear,.check-header.elec,.check-header.ess,.check-header.beach{background:var(--bg3);color:var(--text);border-bottom:1px solid var(--line)}
+.check-body input[type="checkbox"]{accent-color:var(--c1)}
+.tip-top{height:3px;background:var(--c5);animation:none}
+.tip-c:hover{transform:translateY(-3px);box-shadow:var(--sh)}
+.fnav a:hover{color:var(--c1);background:rgba(14,90,138,.08)}
+.mu{background:var(--c1);box-shadow:0 8px 24px rgba(14,90,138,.35)}
+a:focus-visible,button:focus-visible{outline:2px solid var(--c3);outline-offset:2px}
+@media(max-width:700px){.trek-table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch}.trek-table th,.trek-table td{white-space:nowrap}.trek-table .note{white-space:normal;min-width:180px}}
+@media(max-width:900px){.hero-left{padding:100px 20px 48px;min-height:88vh}.hero-right{height:auto}.hero-right::after{background:linear-gradient(0deg,rgba(8,18,30,.92) 10%,rgba(8,18,30,.45) 70%,rgba(8,18,30,.3))}}
+</style>
+<script>addEventListener('scroll',()=>document.querySelector('.nav').classList.toggle('solid',scrollY>innerHeight*.6));</script>
+</body>
+</html>
