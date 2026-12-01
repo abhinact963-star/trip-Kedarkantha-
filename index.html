@@ -384,7 +384,7 @@ footer small{font-size:.78rem;color:var(--text3)}
   <div class="qr-card"><div id="qrCode"></div><p>Works on any phone camera</p></div>
 </div></div>
 
-<button class="mu" id="muBtn" onclick="toggleMusic()" title="Music">🎵</button>
+<button class="mu" id="muBtn" onclick="toggleMusic()" title="Play Ilahi" aria-label="Play Ilahi">🎵</button>
 <footer><div class="fnav"><a onclick="document.querySelector('.hero').scrollIntoView({behavior:'smooth'})">↑ Top</a><a onclick="document.querySelector('.itin-grid').scrollIntoView({behavior:'smooth'})">Itinerary</a><a onclick="document.querySelector('.budget-list').scrollIntoView({behavior:'smooth'})">Budget</a><a onclick="document.querySelector('.check-wrap').scrollIntoView({behavior:'smooth'})">Checklist</a></div><small>✦ Kedarkantha · 12,500 ft · 23 Dec – 3 Jan · ~₹12.5K · Made with ❤️<br>Photos: Wikimedia Commons (CC BY-SA 4.0) — Kedarkantha Peak, Summit of Kedarkantha, Juda ka Talab, Base camp kedarkantha, Sankri, Clock Tower Dehradun</small></footer>
 
 <script>
@@ -483,8 +483,8 @@ function copyLink(){navigator.clipboard.writeText(url).then(()=>{const b=documen
 // QR
 try{const q=qrcode(0,'M');q.addData(url);q.make();document.getElementById('qrCode').innerHTML=q.createImgTag(5,8)}catch(e){}
 
-// MUSIC
-let mp=false,ac,os;function toggleMusic(){const b=document.getElementById('muBtn');if(!mp){ac=new(window.AudioContext||window.webkitAudioContext)();os=ac.createOscillator();const g=ac.createGain();os.type='sine';os.frequency.setValueAtTime(440,ac.currentTime);g.gain.setValueAtTime(.04,ac.currentTime);os.connect(g).connect(ac.destination);os.start();const n=[440,494,523,587,659,587,523,494];let i=0;const iv=setInterval(()=>{if(!mp){clearInterval(iv);return}os.frequency.setValueAtTime(n[i%n.length],ac.currentTime);i++},800);b.classList.add('on');b.textContent='🔊';mp=true}else{if(os)os.stop();if(ac)ac.close();b.classList.remove('on');b.textContent='🎵';mp=false}}
+// MUSIC — Ilahi (official T-Series video via YouTube embed)
+let mp=false;function toggleMusic(){const b=document.getElementById('muBtn');let w=document.getElementById('muPlayer');if(!mp){w=document.createElement('div');w.id='muPlayer';w.innerHTML='<iframe width="240" height="135" src="https://www.youtube.com/embed/fdubeMFwuGs?autoplay=1&loop=1&playlist=fdubeMFwuGs" title="Ilahi — Yeh Jawaani Hai Deewani" allow="autoplay; encrypted-media" allowfullscreen></iframe>';document.body.appendChild(w);b.classList.add('on');b.textContent='⏸';b.title='Stop Ilahi';mp=true}else{if(w)w.remove();b.classList.remove('on');b.textContent='🎵';b.title='Play Ilahi';mp=false}}
 
 // ===== SNOWFALL =====
 (function(){
@@ -603,6 +603,8 @@ h1,.sec-title h2,.itin-card h3,.tip-c h4{font-family:'Fraunces',Georgia,serif;le
 a:focus-visible,button:focus-visible{outline:2px solid var(--c3);outline-offset:2px}
 @media(max-width:700px){.trek-table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch}.trek-table th,.trek-table td{white-space:nowrap}.trek-table .note{white-space:normal;min-width:180px}}
 @media(max-width:900px){.hero-left{padding:100px 20px 48px;min-height:88vh}.hero-right{height:auto}.hero-right::after{background:linear-gradient(0deg,rgba(8,18,30,.92) 10%,rgba(8,18,30,.45) 70%,rgba(8,18,30,.3))}}
+#muPlayer{position:fixed;right:24px;bottom:96px;z-index:999;border-radius:12px;overflow:hidden;box-shadow:var(--sh2);line-height:0}
+#muPlayer iframe{border:0;display:block}
 </style>
 <script>addEventListener('scroll',()=>document.querySelector('.nav').classList.toggle('solid',scrollY>innerHeight*.6));</script>
 </body>
